@@ -194,7 +194,7 @@ struct RsaAlgorithm {
     signature_alg_id: AlgorithmIdentifier,
     padding: RsaPadding,
     hash: RsaHash,
-    min_key_bits: usize,
+    min_key_bits: u32,
 }
 
 #[cfg(feature = "rustcrypto-rsa")]
@@ -215,14 +215,14 @@ impl SignatureVerificationAlgorithm for RsaAlgorithm {
     ) -> Result<(), InvalidSignature> {
         use rsa::pkcs1::DecodeRsaPublicKey;
         use rsa::traits::PublicKeyParts;
-        use rsa::RsaPublicKey;
+        use rsa::PublicKey;
         use rsa::signature::Verifier;
 
         // Parse RSA public key from PKCS#1 DER encoding
-        let pk = RsaPublicKey::from_pkcs1_der(public_key).map_err(|_| InvalidSignature)?;
+        let pk = PublicKey::from_pkcs1_der(public_key).map_err(|_| InvalidSignature)?;
 
         // Validate key size
-        let key_bits = pk.n().bits();
+        let key_bits = pk.n().bit_width();
         if key_bits < self.min_key_bits || key_bits > 8192 {
             return Err(InvalidSignature);
         }
